@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { ProfileConfig } from "./types.js";
 import { createPullRequest, defaultBranch, run } from "./github.js";
 
-const secretPattern = /(gh[pousr]_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)/;
+const secretPattern = /(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{22,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)/;
 
 async function repositoryPath(config: ProfileConfig, repository: string): Promise<string> {
   const name = repository.split("/").at(-1);
@@ -53,6 +53,11 @@ export async function openCandidatePullRequests(config: ProfileConfig, repositor
     const commands = config.verificationCommands[repository] ?? [];
     if (commands.length === 0) {
       messages.push(`${repository}:${branch}: blocked (no verification commands configured)`);
+      continue;
+    }
+    // Verification runs in the working tree, so it only proves anything when the candidate is checked out.
+    if (await run("git", ["rev-parse", "--abbrev-ref", "HEAD"], cwd) !== branch) {
+      messages.push(`${repository}:${branch}: blocked (branch is not checked out for verification)`);
       continue;
     }
     for (const [command, ...args] of commands) {

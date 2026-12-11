@@ -56,7 +56,8 @@ export async function loadConfig(path: string): Promise<ProfileConfig> {
   }
 
   for (const [repository, branches] of Object.entries(config.candidateBranches as Record<string, unknown>)) {
-    if (!Array.isArray(branches) || !branches.every((branch) => typeof branch === "string" && branch.length > 0)) {
+    // A leading "-" would be parsed as an option by git push.
+    if (!Array.isArray(branches) || !branches.every((branch) => typeof branch === "string" && branch.length > 0 && !branch.startsWith("-"))) {
       throw new Error(`candidateBranches.${repository} must be an array of non-empty branch names.`);
     }
   }
