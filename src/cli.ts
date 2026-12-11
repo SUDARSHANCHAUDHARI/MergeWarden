@@ -125,7 +125,7 @@ async function runMerge(config: ProfileConfig, options: Options): Promise<void> 
     throw new Error(`${repository}#${options.pullRequest}: refusing to delete default or protected branch ${current.headRefName}.`);
   }
   try {
-    await mergePullRequest(repository, options.pullRequest, config.mergeMethod, deleteBranch);
+    await mergePullRequest(repository, options.pullRequest, config.mergeMethod, deleteBranch, inspected.state.headOid);
     await writeAudit(config.auditLogPath, auditRecord(config, {
       action: "merge", repository, target: `#${options.pullRequest}`, mode: "apply", decision: "completed",
       reasons: [deleteBranch ? "merged; branch deletion requested" : "merged; branch preserved"], headOid: inspected.state.headOid

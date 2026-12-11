@@ -97,9 +97,11 @@ export async function mergePullRequest(
   repository: string,
   number: number,
   method: ProfileConfig["mergeMethod"],
-  deleteBranch: boolean
+  deleteBranch: boolean,
+  headOid: string
 ): Promise<void> {
-  const args = ["pr", "merge", String(number), "--repo", repository, `--${method}`];
+  // GitHub refuses the merge if the head moved after the policy check.
+  const args = ["pr", "merge", String(number), "--repo", repository, `--${method}`, "--match-head-commit", headOid];
   if (deleteBranch) args.push("--delete-branch");
   await run("gh", args);
 }

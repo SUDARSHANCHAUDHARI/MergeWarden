@@ -10,6 +10,11 @@ label=$1
 hour=$2
 cli_path=$3
 config_path=$4
+# Values are substituted into a sed script, a plist and a file path: reject anything unsafe there.
+case $label in *[!A-Za-z0-9.-]*|''|.*) echo "invalid label: $label" >&2; exit 64 ;; esac
+case $hour in *[!0-9]*|'') echo "invalid hour: $hour" >&2; exit 64 ;; esac
+[ "$hour" -le 23 ] || { echo "invalid hour: $hour" >&2; exit 64; }
+case $cli_path$config_path in *'|'*|*'&'*|*'<'*|*'>'*|*\\*) echo "paths must not contain | & < > or backslash" >&2; exit 64 ;; esac
 project_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 plist="$HOME/Library/LaunchAgents/$label.plist"
 log_dir="$HOME/Library/Logs/MergeWarden"

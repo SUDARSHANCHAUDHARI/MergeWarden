@@ -90,7 +90,7 @@ test("targeted merge preserves the branch by default", async () => {
   assert.equal(result.code, 0, result.stderr);
   assert.match(result.stdout, /owner\/repo#7: merged/);
   const log = await readFile(testFixture.log, "utf8");
-  assert.match(log, /^pr merge 7 --repo owner\/repo --squash/m);
+  assert.match(log, /^pr merge 7 --repo owner\/repo --squash --match-head-commit abc123/m);
   assert.doesNotMatch(log, /--delete-branch/);
 });
 
